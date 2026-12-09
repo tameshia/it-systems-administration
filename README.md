@@ -19,6 +19,12 @@ Each project will include its objective, tools, procedures, troubleshooting obse
 
 ## Projects
 
+### [Windows System Restore & Recovery](windows-system-restore/README.md)
+
+**Windows | System Protection | System Restore | Local Users and Groups | Command Prompt**
+
+Created a restore point, tested rollback of local accounts and Telnet Client, verified preservation of personal data, and isolated an application startup error using Command Prompt. Includes predictions versus observed results, expandable review questions, official references, and a ten-image inventory pending upload.
+
 ### [Windows Remote Desktop Administration and Certificate Security Validation](windows-remote-desktop/README.md)
 
 **Windows 10 | Windows 11 | RDP | Hyper-V | PKI**
