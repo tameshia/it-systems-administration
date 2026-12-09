@@ -19,6 +19,12 @@ Each project will include its objective, tools, procedures, troubleshooting obse
 
 ## Projects
 
+### [Windows Batch and PowerShell Scripting](windows-scripting/README.md)
+
+**Windows 10 | Windows 11 | Batch | PowerShell | SMB**
+
+Created and verified two network drive mapping scripts, diagnosed an existing drive-letter conflict, and safely disconnected the previous mapping before retesting. Includes actual scripts, expandable review questions, and troubleshooting evidence prepared for upload.
+
 ### [Windows System Restore & Recovery](windows-system-restore/README.md)
 
 **Windows | System Protection | System Restore | Local Users and Groups | Command Prompt**
