@@ -4,11 +4,11 @@
 
 **Windows | System Protection | System Restore | Local Users and Groups | Command Prompt**
 
-## Overview
+## Project Overview
 
 This hands-on lab investigates how Windows System Restore affects system configuration and personal data. A controlled restore point was created, changes were introduced, and the system was restored and validated. An unexpected application startup error provided an additional fault-isolation exercise.
 
-## Objectives
+### Learning objectives
 
 - Enable System Protection and create a manual restore point.
 - Compare personal file retention with rollback of local accounts and optional Windows features.
@@ -19,39 +19,123 @@ This hands-on lab investigates how Windows System Restore affects system configu
 
 Windows training VM; System Properties, Local Users and Groups (`lusrmgr.msc`), Windows Features, and Command Prompt. The assignment permits either Windows 10 or Windows 11.
 
-## Establishing a recovery baseline
+### Evidence and scope
 
-Opened **Create a restore point**, enabled System Protection for C:, and created a manual restore point. Windows confirmed successful creation. The restore point used in the experiment was dated December 3, 2026, 5:23:55 PM (VM local time).
+Ten screenshots are embedded alongside the relevant procedures below. The original assignment is not republished. A separate pre-restoration Windows Features screenshot is unavailable; no missing evidence is fabricated.
 
-## Controlled changes
+## Part 1 — Enable System Protection and create a restore point
 
-1. Created a desktop text document after the restore point.
-2. Created the local account `RestoreTestUser` and group `RestoreTestGroup`.
-3. Verified the account's membership in both Users and RestoreTestGroup.
-4. Enabled Telnet Client for the recovery experiment; no remote Telnet connection was required.
+1. Open Start and search for **Create a restore point**.
+2. In System Properties, select the C: drive under System Protection and click **Configure**.
+3. Select **Turn on system protection** and apply the configuration.
+4. Return to System Properties, click **Create**, enter a descriptive name, and confirm.
+5. Wait for Windows to report successful creation.
 
-## Predictions and results
+![Successful restore point creation](screenshots/01-restore-point.webp)
 
-| Change | Initial prediction | Observed after restoration |
+**Result:** Windows confirmed creation of the recovery baseline. The restore point used later was dated December 3, 2026, 5:23:55 PM (VM local time).
+
+**Why this matters:** System Protection retains point-in-time recovery information using allocated disk space. Older restore points may be removed when space is needed.
+
+## Part 2 — Introduce controlled changes
+
+### Step 1 — Create a personal text file
+
+On the desktop, create a new text document, enter test content, and save it. This provides a personal-data test case created after the recovery baseline. The actual filename was `SystemRestoreTest.txt.txt`, as confirmed later through Command Prompt. A separate screenshot of initial file creation is unavailable.
+
+### Step 2 — Create a local user and group
+
+Open Run (Windows + R) and enter:
+
+```text
+lusrmgr.msc
+```
+
+In Local Users and Groups, create `RestoreTestUser` under Users and `RestoreTestGroup` under Groups. Add the test user to the custom group and inspect the user's **Member Of** tab.
+
+![Local user properties and membership](screenshots/02-user-membership.webp)
+
+Inspect the custom group's properties to verify the relationship from the group side.
+
+![Custom group properties](screenshots/03-group-membership.webp)
+
+**Result:** The user was a member of both Users and RestoreTestGroup. Local account and group information is system security configuration maintained by the Security Accounts Manager (SAM), rather than personal document data.
+
+### Step 3 — Enable Telnet Client
+
+1. Search Start for **Turn Windows features on or off**.
+2. Locate **Telnet Client**.
+3. Select its checkbox, click OK, and allow Windows to apply the change.
+
+This feature was enabled for the restoration experiment only. No remote Telnet connection was required. A separate pre-restoration Windows Features screenshot is unavailable.
+
+| Protocol | Default TCP port | Security |
 |---|---|---|
-| Desktop text file | Remains | Remained; contents verified via CMD |
-| RestoreTestUser | Remains | Reverted; account absent |
-| RestoreTestGroup | Remains | Reverted; group absent |
-| Telnet Client | Reverted | Reverted; checkbox unchecked |
+| Telnet | 23 | Plaintext |
+| SSH | 22 | Encrypted |
 
-## Performing and validating System Restore
+SSH is generally preferred for secure remote administration.
 
-Opened System Restore from System Properties, selected the earlier restore point, confirmed the operation, and allowed Windows to restart. Windows reported successful restoration. Local Users and Groups and Windows Features were inspected afterward to verify the rollback.
+## Part 3 — Record predictions before recovery
 
-The results illustrate that local account and group information is operating-system security configuration, not personal document data. System Restore can revert system settings, Registry state, drivers, and applications while generally preserving personal files. It is not a substitute for file backups.
+| Change | Initial prediction |
+|---|---|
+| Desktop text file | Remains |
+| RestoreTestUser | Remains |
+| RestoreTestGroup | Remains |
+| Telnet Client | Reverted |
 
-## Troubleshooting: application startup error
+The purpose of this experiment was to test the distinction between personal data and operating-system configuration rather than assume all changes would be handled identically.
 
-**Symptom:** The desktop text file remained visible, but attempting to open it produced an application startup error.
+## Part 4 — Perform System Restore
 
-**Investigation:** Instead of reinstalling software or undoing the restoration, I tested whether the file could be read independently of its associated application.
+1. Reopen System Properties through **Create a restore point**.
+2. Select **System Restore** and proceed through the wizard.
+3. Choose the original restore point, verify its timestamp, and confirm with Finish.
+4. Allow Windows to complete restoration and restart without interruption.
+5. Sign in and inspect the completion message.
 
-Commands used:
+![Successful System Restore](screenshots/04-restore-success.webp)
+
+**Result:** Windows reported that System Restore completed successfully and that personal documents were not affected.
+
+## Part 5 — Validate the restored system
+
+### Step 1 — Inspect the desktop file
+
+The text file remained on the desktop. However, double-clicking it produced an application startup error.
+
+![Application startup error when opening the retained file](screenshots/05-application-error.webp)
+
+File presence was confirmed at this stage, but content readability still needed independent verification (see Part 6).
+
+### Step 2 — Verify local user rollback
+
+Open `lusrmgr.msc`, select Users, and inspect the account list.
+
+![Local Users after restoration](screenshots/06-users-after.webp)
+
+**Result:** RestoreTestUser was no longer listed.
+
+### Step 3 — Verify local group rollback
+
+Select Groups and inspect the group list.
+
+![Local Groups after restoration](screenshots/07-groups-after.png)
+
+**Result:** RestoreTestGroup was no longer listed.
+
+### Step 4 — Verify Windows feature rollback
+
+Reopen **Turn Windows features on or off** and locate Telnet Client.
+
+![Telnet Client unchecked after restoration](screenshots/08-telnet-after.webp)
+
+**Result:** The checkbox was unchecked, consistent with rollback of the feature installation.
+
+## Part 6 — Troubleshooting: isolate the application startup error
+
+Rather than reinstalling software or undoing System Restore, I used Command Prompt to test whether the file could be read independently of its associated application.
 
 ```cmd
 cd %USERPROFILE%\Desktop
@@ -59,54 +143,48 @@ dir SystemRestoreTest*
 type SystemRestoreTest.txt.txt
 ```
 
+| Command | Purpose |
+|---|---|
+| cd | Navigate to the desktop |
+| dir | Verify the filename and existence |
+| type | Display the text contents without launching Notepad |
+
+![Command Prompt verification of retained text file](screenshots/10-command-prompt.webp)
+
 **Observed result:** The directory listing identified the file, and the type command displayed the original text. The double extension was present in the actual filename; hidden extensions are a possible explanation, not a verified cause.
 
 **Conclusion:** File existence and readability were confirmed. The application-opening process failed, but the exact cause (application registration, file association, or another issue) was not established. No application repair was performed or claimed.
 
-## Undo System Restore
+## Part 7 — Verify Undo System Restore
 
-Reopened the System Restore wizard and verified that **Undo System Restore** was available. The undo operation was not executed.
+Reopen System Properties and select **System Restore** again. Inspect the wizard for the Undo System Restore option.
 
-## Screenshot gallery
+![Undo System Restore option](screenshots/09-undo-restore.png)
 
-All ten screenshot files are present in the repository. Click an image to view it at full size.
+**Result:** The undo option was available. The undo operation was not executed.
 
-<table>
-<tr>
-<td width="50%"><a href="screenshots/01-restore-point.webp"><img src="screenshots/01-restore-point.webp" alt="Restore point confirmation" width="100%"></a><br><strong>Restore point confirmation</strong></td>
-<td width="50%"><a href="screenshots/02-user-membership.webp"><img src="screenshots/02-user-membership.webp" alt="User membership" width="100%"></a><br><strong>User membership</strong></td>
-</tr>
-</table>
+## Experiment results — Predictions versus observations
 
-<table>
-<tr>
-<td width="50%"><a href="screenshots/03-group-membership.webp"><img src="screenshots/03-group-membership.webp" alt="Group membership" width="100%"></a><br><strong>Group membership</strong></td>
-<td width="50%"><a href="screenshots/04-restore-success.webp"><img src="screenshots/04-restore-success.webp" alt="Successful restoration" width="100%"></a><br><strong>Successful restoration</strong></td>
-</tr>
-</table>
+| Change | Initial prediction | Verified outcome |
+|---|---|---|
+| Desktop text file | Remains | Remained; contents verified via CMD |
+| RestoreTestUser | Remains | Reverted; account absent |
+| RestoreTestGroup | Remains | Reverted; group absent |
+| Telnet Client | Reverted | Reverted; checkbox unchecked |
 
-<table>
-<tr>
-<td width="50%"><a href="screenshots/05-application-error.webp"><img src="screenshots/05-application-error.webp" alt="Application startup error" width="100%"></a><br><strong>Application startup error</strong></td>
-<td width="50%"><a href="screenshots/10-command-prompt.webp"><img src="screenshots/10-command-prompt.webp" alt="Command Prompt file verification" width="100%"></a><br><strong>Command Prompt file verification</strong></td>
-</tr>
-</table>
+Two of the four initial predictions matched the observed outcomes. The experiment illustrates that local accounts and groups are operating-system security configuration, not personal document data.
 
-<table>
-<tr>
-<td width="50%"><a href="screenshots/06-users-after.webp"><img src="screenshots/06-users-after.webp" alt="Local Users after restoration" width="100%"></a><br><strong>Local Users after restoration</strong></td>
-<td width="50%"><a href="screenshots/07-groups-after.png"><img src="screenshots/07-groups-after.png" alt="Local Groups after restoration" width="100%"></a><br><strong>Local Groups after restoration</strong></td>
-</tr>
-</table>
+| System Restore | File backup |
+|---|---|
+| Recovers monitored system state | Recovers backed-up personal data |
+| Can revert settings, drivers, applications and Registry changes | Can recover deleted or damaged backed-up files |
+| Generally preserves personal documents | Not necessarily a full system recovery solution |
 
-<table>
-<tr>
-<td width="50%"><a href="screenshots/08-telnet-after.webp"><img src="screenshots/08-telnet-after.webp" alt="Telnet Client after restoration" width="100%"></a><br><strong>Telnet Client after restoration</strong></td>
-<td width="50%"><a href="screenshots/09-undo-restore.png"><img src="screenshots/09-undo-restore.png" alt="Undo System Restore" width="100%"></a><br><strong>Undo System Restore</strong></td>
-</tr>
-</table>
+System Restore is not a substitute for file backups.
 
-A separate pre-restoration Windows Features screenshot is not available in the conversation evidence. No screenshot is fabricated.
+## Screenshot inventory
+
+All ten uploaded screenshots are embedded in the corresponding sections above and stored in [screenshots/](screenshots/).
 
 ## Administrative and security takeaways
 
