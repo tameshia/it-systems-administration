@@ -20,7 +20,7 @@ I configured a Windows 10 VM for remote administration, connected from a Windows
 
 ### Evidence and scope
 
-Eight screenshots were captured during the exercise. The screenshot inventory below records their intended filenames; image files are pending upload. The original course assignment is not republished. Group membership changes, firewall failure simulations, and attacks were discussed, not performed.
+Eight screenshots were captured during the exercise. Seven uploaded PNG files are embedded below; the initial RDP settings screenshot is pending re-upload. The original course assignment is not republished. Group membership changes, firewall failure simulations, and attacks were discussed, not performed.
 
 ## Part 1 — Enable Remote Desktop
 
@@ -47,6 +47,8 @@ ipconfig
 | Default gateway | 192.168.0.1 |
 | Network address (derived) | 192.168.0.0/24 |
 
+![Remote VM IP configuration](screenshots/02-remote-vm-ip-configuration.png)
+
 The destination was the VM's IPv4 address, not its default gateway. The client address was not independently recorded.
 
 ```mermaid
@@ -60,6 +62,8 @@ flowchart LR
 
 From Windows 11, I opened Remote Desktop Connection (`mstsc.exe`) and connected to `192.168.0.102`. The client warned that the remote computer's identity could not be verified because its certificate was not from a trusted certifying authority.
 
+![RDP certificate warning](screenshots/03-rdp-certificate-warning.png)
+
 Rather than immediately accepting the warning, I opened **View certificate** and examined the General, Certification Path and Details tabs.
 
 | Property | Observed value |
@@ -71,6 +75,10 @@ Rather than immediately accepting the warning, I opened **View certificate** and
 | Public key | RSA, 2048 bits |
 | Enhanced Key Usage | Server Authentication |
 | Certification path | Single untrusted certificate |
+
+![Certificate subject, issuer and validity](screenshots/04-rdp-certificate-details.png)
+
+![Single untrusted certification path](screenshots/05-rdp-certification-path.png)
 
 The matching subject and issuer and single-certificate path support identification as a self-signed certificate. It was within its validity period at the time of the lab; the reported issue was trust, not expiration.
 
@@ -86,6 +94,10 @@ I captured the thumbprint from the certificate presented on Windows 11. Using th
 | --- | --- |
 | Windows 11 presented certificate | `3de0b1e78040949b08f8a64d8370946cb0279672` |
 | Windows 10 local certificate | `3de0b1e78040949b08f8a64d8370946cb0279672` |
+
+| Client certificate | Remote VM certificate |
+| --- | --- |
+| ![Client thumbprint](screenshots/06-rdp-client-certificate-thumbprint.png) | ![Remote thumbprint](screenshots/07-rdp-remote-certificate-thumbprint.png) |
 
 **Result: exact match.** This provides strong evidence that the presented certificate matches the expected certificate independently inspected on the remote VM. The 40-character Windows thumbprint is consistent with SHA-1; this does not establish the certificate's signature algorithm. A thumbprint is not a private key.
 
@@ -106,6 +118,8 @@ Subnet Mask  . . . . . . . . . . : 255.255.255.0
 Default Gateway . . . . . . . . . : 192.168.0.1
 ```
 
+![Successful RDP session and original console disconnection](screenshots/08-successful-rdp-session.png)
+
 The connection bar, hostname and network configuration confirm access to the intended Windows 10 VM. No packet capture or negotiated cipher inspection was performed.
 
 ## Troubleshooting — Original console disconnected
@@ -124,11 +138,11 @@ These are troubleshooting recommendations, not additional tests.
 
 ## Screenshot inventory
 
-The following eight images were captured in the lab conversation and are pending repository upload under `screenshots/`.
+Seven PNG files are present under `screenshots/`. Screenshot 01 is pending re-upload; the existing extensionless placeholder is not an image.
 
 | Filename | Evidence |
 | --- | --- |
-| 01-remote-desktop-enabled.png | RDP enabled and hostname |
+| 01-remote-desktop-enabled.png | RDP enabled and hostname (pending re-upload) |
 | 02-remote-vm-ip-configuration.png | Original ipconfig output |
 | 03-rdp-certificate-warning.png | Untrusted issuer warning |
 | 04-rdp-certificate-details.png | Subject, issuer and validity |
