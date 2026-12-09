@@ -67,22 +67,44 @@ type SystemRestoreTest.txt.txt
 
 Reopened the System Restore wizard and verified that **Undo System Restore** was available. The undo operation was not executed.
 
-## Evidence inventory
+## Screenshot gallery
 
-The following screenshots were captured during the lab conversation. Repository image uploads are pending; this inventory does not imply that image files are already hosted here.
+All ten screenshot files are present in the repository. Click an image to view it at full size.
 
-| Proposed filename | Evidence |
-|---|---|
-| 01-restore-point.webp | Restore point creation confirmation |
-| 02-user-membership.webp | Local user properties |
-| 03-group-membership.webp | Custom group properties |
-| 04-restore-success.webp | Successful System Restore |
-| 05-application-error.webp | Unexpected application startup error |
-| 06-users-after.webp | Local Users after restoration |
-| 07-groups-after.png | Local Groups after restoration |
-| 08-telnet-after.webp | Windows Features after restoration |
-| 09-undo-restore.png | Undo System Restore option |
-| 10-command-prompt.webp | File listing and contents |
+<table>
+<tr>
+<td width="50%"><a href="screenshots/01-restore-point.webp"><img src="screenshots/01-restore-point.webp" alt="Restore point confirmation" width="100%"></a><br><strong>Restore point confirmation</strong></td>
+<td width="50%"><a href="screenshots/02-user-membership.webp"><img src="screenshots/02-user-membership.webp" alt="User membership" width="100%"></a><br><strong>User membership</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><a href="screenshots/03-group-membership.webp"><img src="screenshots/03-group-membership.webp" alt="Group membership" width="100%"></a><br><strong>Group membership</strong></td>
+<td width="50%"><a href="screenshots/04-restore-success.webp"><img src="screenshots/04-restore-success.webp" alt="Successful restoration" width="100%"></a><br><strong>Successful restoration</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><a href="screenshots/05-application-error.webp"><img src="screenshots/05-application-error.webp" alt="Application startup error" width="100%"></a><br><strong>Application startup error</strong></td>
+<td width="50%"><a href="screenshots/10-command-prompt.webp"><img src="screenshots/10-command-prompt.webp" alt="Command Prompt file verification" width="100%"></a><br><strong>Command Prompt file verification</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><a href="screenshots/06-users-after.webp"><img src="screenshots/06-users-after.webp" alt="Local Users after restoration" width="100%"></a><br><strong>Local Users after restoration</strong></td>
+<td width="50%"><a href="screenshots/07-groups-after.png"><img src="screenshots/07-groups-after.png" alt="Local Groups after restoration" width="100%"></a><br><strong>Local Groups after restoration</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><a href="screenshots/08-telnet-after.webp"><img src="screenshots/08-telnet-after.webp" alt="Telnet Client after restoration" width="100%"></a><br><strong>Telnet Client after restoration</strong></td>
+<td width="50%"><a href="screenshots/09-undo-restore.png"><img src="screenshots/09-undo-restore.png" alt="Undo System Restore" width="100%"></a><br><strong>Undo System Restore</strong></td>
+</tr>
+</table>
 
 A separate pre-restoration Windows Features screenshot is not available in the conversation evidence. No screenshot is fabricated.
 
