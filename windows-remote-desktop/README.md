@@ -20,11 +20,13 @@ I configured a Windows 10 VM for remote administration, connected from a Windows
 
 ### Evidence and scope
 
-Eight screenshots were captured during the exercise. Seven uploaded PNG files are embedded below; the initial RDP settings screenshot is pending re-upload. The original course assignment is not republished. Group membership changes, firewall failure simulations, and attacks were discussed, not performed.
+Eight screenshots were captured during the exercise. All eight uploaded PNG files are embedded in their corresponding sections below. The original course assignment is not republished. Group membership changes, firewall failure simulations, and attacks were discussed, not performed.
 
 ## Part 1 — Enable Remote Desktop
 
 On Windows 10, I opened **Settings → System → Remote Desktop** and enabled Remote Desktop. The settings page displayed hostname **DESKTOP-DMDF4ET** and the toggle was On.
+
+![Remote Desktop enabled on Windows 10](screenshots/01-remote-desktop-enabled.png)
 
 **Security rationale:** Disable unnecessary services to reduce attack surface (least functionality). RDP uses TCP 3389 by default and modern implementations can also use UDP 3389. A successful session requires network reachability, an available host, permitted firewall traffic, valid credentials and applicable remote-logon rights.
 
@@ -138,11 +140,11 @@ These are troubleshooting recommendations, not additional tests.
 
 ## Screenshot inventory
 
-Seven PNG files are present under `screenshots/`. Screenshot 01 is pending re-upload; the existing extensionless placeholder is not an image.
+All eight screenshots are available under `screenshots/` and embedded in the relevant sections above.
 
 | Filename | Evidence |
 | --- | --- |
-| 01-remote-desktop-enabled.png | RDP enabled and hostname (pending re-upload) |
+| 01-remote-desktop-enabled.png | RDP enabled and hostname |
 | 02-remote-vm-ip-configuration.png | Original ipconfig output |
 | 03-rdp-certificate-warning.png | Untrusted issuer warning |
 | 04-rdp-certificate-details.png | Subject, issuer and validity |
