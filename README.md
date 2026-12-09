@@ -19,6 +19,12 @@ Each project will include its objective, tools, procedures, troubleshooting obse
 
 ## Projects
 
+### [Windows Remote Desktop Administration and Certificate Security Validation](windows-remote-desktop/README.md)
+
+**Windows 10 | Windows 11 | RDP | Hyper-V | PKI**
+
+Configured remote access, investigated an untrusted self-signed certificate, independently matched certificate thumbprints, and validated the remote session using hostname and ipconfig. Includes session-disconnection troubleshooting, security lessons, expandable review answers, and an eight-image inventory pending upload.
+
 ### [Ubuntu 22.04 LTS Installation in Hyper-V: GRUB Troubleshooting](ubuntu-installation-hyper-v/README.md)
 
 **Ubuntu 22.04 | Hyper-V | UEFI | GRUB | PowerShell**
