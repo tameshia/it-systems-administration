@@ -23,6 +23,19 @@ Windows training VM; System Properties, Local Users and Groups (`lusrmgr.msc`), 
 
 Ten screenshots are embedded alongside the relevant procedures below. The original assignment is not republished. A separate pre-restoration Windows Features screenshot is unavailable; no missing evidence is fabricated.
 
+### System Restore workflow
+
+```mermaid
+flowchart TD
+ A["Create restore point"] --> B["Create file, user and group; enable Telnet Client"]
+ B --> C["Perform System Restore"]
+ C --> D["Preserved: personal text file"]
+ C --> E["Reverted: local user, group and Telnet Client"]
+ D --> F["Verify contents using CMD"]
+```
+
+This diagram summarizes the observed experiment, not a guarantee of identical results in every recovery.
+
 ## Part 1 — Enable System Protection and create a restore point
 
 1. Open Start and search for **Create a restore point**.
@@ -155,6 +168,21 @@ type SystemRestoreTest.txt.txt
 
 **Conclusion:** File existence and readability were confirmed. The application-opening process failed, but the exact cause (application registration, file association, or another issue) was not established. No application repair was performed or claimed.
 
+### Troubleshooting decision tree
+
+```mermaid
+flowchart TD
+ A["Text file fails to open"] --> B{"File exists?"}
+ B -->|Yes, verified| C["Read using CMD type"]
+ B -.->|No| D["Investigate location, deletion and backups"]
+ C --> E{"Contents readable?"}
+ E -->|Yes, verified| F["File readable; application opening failed"]
+ E -.->|No| G["Investigate permissions, storage and integrity"]
+ F -.-> H["Investigate application startup and file association"]
+```
+
+Solid paths represent observed findings; dashed paths represent alternative outcomes or proposed next steps, not additional tests. The successful read does not prove the exact cause of the application error.
+
 ## Part 7 — Verify Undo System Restore
 
 Reopen System Properties and select **System Restore** again. Inspect the wizard for the Undo System Restore option.
@@ -181,6 +209,46 @@ Two of the four initial predictions matched the observed outcomes. The experimen
 | Generally preserves personal documents | Not necessarily a full system recovery solution |
 
 System Restore is not a substitute for file backups.
+
+## Technical background — How System Restore works
+
+| Technology | Role |
+|---|---|
+| System Protection | Controls restore point creation and storage allocation. |
+| Volume Shadow Copy Service (VSS) | Coordinates point-in-time volume snapshots; System Restore uses snapshot infrastructure to support recovery of monitored system state. |
+| Windows Registry | Stores system and application configuration that may be reverted. |
+| Security Accounts Manager (SAM) | Maintains local account and group information; the observed rollback is consistent with recovery of system security state. |
+| Windows Recovery Environment (WinRE) | Provides recovery tools, including System Restore when available, even if normal startup fails. |
+
+These are explanatory concepts. VSS internals and Registry hives were not independently inspected, and WinRE was not used in this lab.
+
+## Choosing the appropriate recovery method
+
+| Recovery method | Typical use | Limitation |
+|---|---|---|
+| System Restore | Recent system change causes instability | Requires suitable restore point; can undo later system changes |
+| Startup Repair | Windows fails to start | Targets startup problems |
+| Driver Rollback | Recent driver update causes problems | Previous driver must be available |
+| File backup | Personal files deleted or damaged | Requires usable backup |
+| System Image Recovery | Recover from an existing system image | Can overwrite newer data on restored volumes |
+| Reset This PC | Reinstall Windows when other options are unsuitable | Even Keep my files removes apps and resets settings; back up first |
+
+These are additional administrative concepts, not procedures performed in the experiment. Select the least disruptive suitable method and verify recovery prerequisites.
+
+## Applied IT support scenario — Hypothetical incident
+
+**Reported issue:** A workstation becomes unstable after a software installation. The user is concerned about losing important documents.
+
+**Recommended workflow:**
+
+1. Gather symptoms, recent change history, business impact and relevant errors.
+2. Verify backups, recovery credentials or BitLocker recovery key if applicable, and an appropriate restore point.
+3. Evaluate targeted fixes before choosing System Restore; obtain authorization and arrange downtime.
+4. Perform approved recovery and record the restore point and outcome.
+5. Validate startup, affected applications, drivers, accounts, group membership, security settings, connectivity and representative personal files.
+6. Reapply required security updates or approved configuration changes if reverted; document remaining issues and escalate as needed.
+
+**Closure criteria:** The issue is resolved or escalated with evidence, required functionality and security controls are validated, and the user is informed. This scenario is illustrative; no actual workplace incident or additional recovery test was performed.
 
 ## Screenshot inventory
 
@@ -230,6 +298,54 @@ Use an independent reader such as the CMD type command to establish whether the 
 <details><summary>7. What is the difference between System Restore and Undo System Restore?</summary>
 
 System Restore returns monitored system state to an earlier point; Undo System Restore reverses an eligible previous restoration.
+
+</details>
+
+<details><summary>8. Can System Restore be used when Windows cannot boot normally?</summary>
+
+Yes, through WinRE if an appropriate restore point exists. Recovery credentials or a BitLocker recovery key may be required.
+
+</details>
+
+<details><summary>9. What happens when allocated restore point storage fills?</summary>
+
+Older restore points may be removed to make space.
+
+</details>
+
+<details><summary>10. Why did the local user and group disappear while the file remained?</summary>
+
+Local accounts and groups are system security configuration; personal documents are generally excluded from System Restore rollback.
+
+</details>
+
+<details><summary>11. Does a restore point replace a file backup or system image?</summary>
+
+No. These protect different kinds of state and have different recovery capabilities.
+
+</details>
+
+<details><summary>12. What did reading the file through CMD establish?</summary>
+
+The file existed and its text was readable independently of the associated application. The exact cause of the application error remained unknown.
+
+</details>
+
+<details><summary>13. Could System Restore revert a recent security configuration?</summary>
+
+Yes. Validate accounts, permissions, security settings and updates after recovery.
+
+</details>
+
+<details><summary>14. What should an administrator validate after restoration?</summary>
+
+Startup, affected applications, drivers, accounts, group memberships, security controls, connectivity and representative personal data.
+
+</details>
+
+<details><summary>15. A new driver causes instability but Windows still starts. What recovery method should be considered first?</summary>
+
+A targeted driver rollback may be less disruptive if available; System Restore is another option.
 
 </details>
 
