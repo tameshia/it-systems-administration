@@ -19,6 +19,12 @@ Each project will include its objective, tools, procedures, troubleshooting obse
 
 ## Projects
 
+### [Windows 11 System Recovery & Multi-Layer Troubleshooting Capstone](windows-recovery-capstone/README.md)
+
+**Windows 11 | Hyper-V | PowerShell | Networking | Firewall | RAID 1 | RDP**
+
+Recovered a deliberately misconfigured training VM without reinstalling Windows. Validated startup, DHCP, browser connectivity, inbound ICMP, local security policy, mirrored storage and remote administration. Includes layered troubleshooting, verified results, evidence limitations, review questions and a screenshot inventory pending upload.
+
 ### [Windows Batch and PowerShell Scripting](windows-scripting/README.md)
 
 **Windows 10 | Windows 11 | Batch | PowerShell | SMB**
