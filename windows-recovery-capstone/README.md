@@ -45,6 +45,24 @@ schtasks /query /tn "\Reboot" /fo LIST /v
 
 Observed status: Disabled; next run time: N/A; last result: 0. A pending shutdown can be aborted with shutdown /a (reference command). Disabling a task prevents future triggers but does not necessarily cancel a shutdown already scheduled.
 
+### Screenshot evidence
+
+**Normal startup**
+
+![Normal startup](screenshots/01-desktop.png)
+
+**Logon trigger**
+
+![Logon trigger](screenshots/02-reboot-trigger.png)
+
+**Shutdown command**
+
+![Shutdown command](screenshots/03-reboot-action.png)
+
+**Task query**
+
+![Task query](screenshots/04-reboot-disabled.png)
+
 ## 2. Account discrepancy
 
 The scenario named a user called Jim. I inspected local accounts and profile directories:
@@ -56,6 +74,16 @@ dir C:\Users /a
 ```
 
 The named account was not found (NET HELPMSG 2221), and no corresponding profile directory was listed. I used the existing student account rather than creating an unnecessary account. The reason for the discrepancy is unknown.
+
+### Screenshot evidence
+
+**Missing account**
+
+![Missing account](screenshots/05-local-accounts.png)
+
+**Profile inspection**
+
+![Profile inspection](screenshots/06-profile-directories.png)
 
 ## 3. Restore the network adapter and protocol bindings
 
@@ -74,6 +102,32 @@ A subsequent inspection confirmed a DHCP lease:
 | DNS server | 168.63.129.16 |
 
 APIPA is a link-local fallback, not evidence of successful DHCP. The transition to a leased address and gateway confirmed recovery of IPv4 configuration. Client for Microsoft Networks and file sharing are not prerequisites for basic IP connectivity; enable only bindings needed by the intended role.
+
+### Screenshot evidence
+
+**Code 22**
+
+![Code 22](screenshots/07-adapter-disabled.png)
+
+**Working device**
+
+![Working device](screenshots/08-adapter-enabled.png)
+
+**Disabled protocols**
+
+![Disabled protocols](screenshots/09-bindings-before.png)
+
+**Enabled protocols**
+
+![Enabled protocols](screenshots/10-bindings-after.png)
+
+**Tentative link-local address**
+
+![Tentative link-local address](screenshots/11-apipa.png)
+
+**DHCP lease**
+
+![DHCP lease](screenshots/12-dhcp.png)
 
 ## 4. Layered connectivity and browser troubleshooting
 
@@ -102,6 +156,44 @@ Both TCP tests succeeded. HTTP returned 200 OK. HTTPS curl reported Schannel err
 
 Disabling the manual LAN proxy restored Edge browsing; Google loaded over HTTPS. This supports the proxy configuration as a cause of the browser failure. The exact cause of the independent curl certificate/revocation failure was not established, and curl HTTPS was not shown succeeding afterward. Certificate validation was not permanently disabled.
 
+### Screenshot evidence
+
+**Gateway reachability**
+
+![Gateway reachability](screenshots/13-gateway-ping.png)
+
+**External IP reachability**
+
+![External IP reachability](screenshots/14-external-ping.png)
+
+**DNS resolution**
+
+![DNS resolution](screenshots/15-dns.png)
+
+**Edge failure**
+
+![Edge failure](screenshots/16-browser-timeout.png)
+
+**Transport test**
+
+![Transport test](screenshots/17-tcp-443.png)
+
+**Schannel error**
+
+![Schannel error](screenshots/18-tls-error.png)
+
+**Manual LAN proxy**
+
+![Manual LAN proxy](screenshots/19-proxy-before.png)
+
+**Disabled manual proxy**
+
+![Disabled manual proxy](screenshots/20-proxy-after.png)
+
+**HTTPS browsing**
+
+![HTTPS browsing](screenshots/21-browser-success.png)
+
 ## 5. Restore inbound ICMP connectivity
 
 Windows 11 successfully pinged its own address, but Windows 10 initially received timeouts when pinging 192.168.0.100. Both VMs were on the same IPv4 subnet.
@@ -114,9 +206,37 @@ The repaired VM used the Public profile. Windows Defender Firewall inbound rules
 
 A self-ping does not establish peer reachability. Use narrowly scoped inbound rules rather than disabling the firewall. IPv6 echo rules are not required for an IPv4 ping.
 
+### Screenshot evidence
+
+**Inbound timeout**
+
+![Inbound timeout](screenshots/22-peer-ping-failure.png)
+
+**Public profile**
+
+![Public profile](screenshots/23-firewall-profile.png)
+
+**Local subnet scope**
+
+![Local subnet scope](screenshots/24-firewall-scope.png)
+
+**Zero packet loss**
+
+![Zero packet loss](screenshots/25-peer-ping-success.png)
+
 ## 6. Local security policy
 
 Local Security Policy > Account Policies > Password Policy showed Password must meet complexity requirements enabled. The policy was verified, not newly enabled at this stage. Built-in Windows complexity uses character categories and does not guarantee a special character in every password. Login-screen shutdown functionality was also verified; the relevant policy is Shutdown: Allow system to be shut down without having to log on.
+
+### Screenshot evidence
+
+**Complexity enabled**
+
+![Complexity enabled](screenshots/26-password-policy.png)
+
+**Login screen power options**
+
+![Login screen power options](screenshots/27-login-shutdown.png)
 
 ## 7. Mirrored storage
 
@@ -126,6 +246,20 @@ A second attempt used a 60 MB mirrored volume, NTFS, label Mirrored Data and dri
 
 RAID 1 duplicates data rather than adding the capacities together. Free space inside the formatted volume is distinct from unallocated disk space. Mirroring is redundancy, not backup. Dynamic disks were used for this legacy lab requirement; evaluate modern supported storage alternatives for new production deployments.
 
+### Screenshot evidence
+
+**Basic disks**
+
+![Basic disks](screenshots/28-disks-before.png)
+
+**Reduced available capacity**
+
+![Reduced available capacity](screenshots/29-dynamic-disks.png)
+
+**Healthy mirror**
+
+![Healthy mirror](screenshots/30-mirror-success.png)
+
 ## 8. Remote Desktop validation
 
 ```powershell
@@ -133,6 +267,16 @@ Test-NetConnection 192.168.0.102 -Port 3389
 ```
 
 TcpTestSucceeded was True, with source 192.168.0.100. An RDP connection was then established to Windows 10. Running hostname inside the authenticated session returned DESKTOP-DMDF4ET. The remote connection bar displayed 192.168.0.102.
+
+### Screenshot evidence
+
+**TCP 3389**
+
+![TCP 3389](screenshots/31-rdp-port.png)
+
+**Remote hostname**
+
+![Remote hostname](screenshots/32-rdp-session.png)
 
 ## Lessons learned
 
@@ -145,7 +289,7 @@ TcpTestSucceeded was True, with source 192.168.0.100. An RDP connection was then
 
 ## Screenshot evidence
 
-Original screenshots were captured during the lab. Binary images are pending manual upload; no image links are presented as existing files. See [screenshot inventory](screenshots/README.md). Redact cookies, credentials and unnecessary identifiers before public publication.
+The 32 uploaded screenshots are embedded in the relevant sections above. See the [screenshot inventory](screenshots/README.md) for the complete file list.
 
 ## Review questions
 
